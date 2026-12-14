@@ -21,7 +21,7 @@ const settings = useSettingsStore();
 const trackRef = computed(() => media.track ?? null);
 const listScrollRef = ref<HTMLElement | null>(null);
 const loadMoreSentinelRef = ref<HTMLElement | null>(null);
-const creatorEnabled = computed(() => settings.system.comments.creatorEnabled);
+const creatorEnabled = computed(() => settings.system.comments?.creatorEnabled ?? false);
 const comments = useMusicComments(trackRef, listScrollRef, creatorEnabled);
 
 const {
@@ -44,7 +44,7 @@ const {
   retryCreator,
 } = comments;
 
-const commentsDensity = computed(() => settings.system.comments.density);
+const commentsDensity = computed(() => settings.system.comments?.density ?? "standard");
 const columnMinWidth = computed(() => {
   const base = props.mode === "half" ? 400 : 360;
   if (commentsDensity.value === "compact") return base - 40;
