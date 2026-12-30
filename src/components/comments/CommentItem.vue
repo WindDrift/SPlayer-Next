@@ -28,11 +28,11 @@ const transcriptObserver = new ResizeObserver((entries) => {
 });
 
 const vTranscript = {
-  /** 转写换行数随容器宽度变化 */
+  /** 挂载转写行观察，容器宽度变化时更新溢出标记 */
   mounted(el: HTMLElement) {
     transcriptObserver.observe(el);
   },
-  /** 虚拟列表回收行时解除观察 */
+  /** 虚拟列表回收行时解除转写行观察 */
   beforeUnmount(el: HTMLElement) {
     transcriptObserver.unobserve(el);
   },

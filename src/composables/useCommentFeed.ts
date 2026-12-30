@@ -86,6 +86,7 @@ export const useCommentFeed = (options: UseCommentFeedOptions) => {
   let sessionToken = 0;
   let sourceChangeSeq = 0;
   let sessionTrackKey = "";
+  let noProgressPages = 0;
   let disposed = false;
 
   const sourceTabs = computed(() =>
@@ -128,6 +129,7 @@ export const useCommentFeed = (options: UseCommentFeedOptions) => {
     loadingMore.value = false;
     error.value = "";
     loadMoreError.value = "";
+    noProgressPages = 0;
   };
 
   /** 滚动回评论列表顶部 */
@@ -191,7 +193,7 @@ export const useCommentFeed = (options: UseCommentFeedOptions) => {
 
   /**
    * 加载指定页评论，首页替换列表，后续页按 ID 去重追加
-   * @param pageNo - 请求页码（从 1 开始）
+   * @param pageNo - 请求页码，从 1 开始
    */
   const fetchPage = async (pageNo: number): Promise<void> => {
     const track = options.track.value;
@@ -224,19 +226,23 @@ export const useCommentFeed = (options: UseCommentFeedOptions) => {
       if (!isContextCurrent(token, contextKey)) return;
 
       const data = result.data;
+      let appendedCount = data.list.length;
       if (isFirst) {
         items.value = data.list;
       } else {
         const seen = new Set(items.value.map((entry) => entry.id));
         const appended = data.list.filter((entry) => !seen.has(entry.id));
+        appendedCount = appended.length;
         if (appended.length) items.value = [...items.value, ...appended];
       }
       currentPage.value = pageNo;
       nextCursor.value = data.nextCursor;
+      noProgressPages = appendedCount === 0 ? noProgressPages + 1 : 0;
       hasMore.value =
-        typeof data.hasMore === "boolean"
+        noProgressPages < 2 &&
+        (typeof data.hasMore === "boolean"
           ? data.hasMore
-          : data.list.length >= PAGE_LIMIT && items.value.length < data.total;
+          : data.list.length >= PAGE_LIMIT && items.value.length < data.total);
     } catch (err) {
       if (!isContextCurrent(token, contextKey)) return;
       const message = err instanceof Error ? err.message : String(err);

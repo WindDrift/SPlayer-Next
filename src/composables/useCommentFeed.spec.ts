@@ -455,4 +455,39 @@ describe("useCommentFeed", () => {
     expect(feed.sourceId.value).toBe("builtin:qqmusic");
     expect(feed.currentSort.value).toBe("hot");
   });
+
+  it("后端持续返回 hasMore 但去重后无新条目时自动停止分页", async () => {
+    mocks.get.mockReset();
+    mocks.get
+      .mockResolvedValueOnce(
+        okPage([makeComment("a"), makeComment("b")], {
+          total: 100,
+          page: 1,
+          hasMore: true,
+          nextCursor: "c1",
+        }),
+      )
+      .mockImplementation(async (args: MusicCommentQuery) =>
+        okPage([makeComment("a"), makeComment("b")], {
+          total: 100,
+          page: args.page,
+          hasMore: true,
+          nextCursor: `c${args.page + 1}`,
+        }),
+      );
+
+    const track = ref<Track | null>(makeTrack("1"));
+    const active = ref(true);
+    const { feed } = createFeed(track, active);
+    await flushAll();
+
+    for (let i = 0; i < 5; i++) {
+      feed.loadMore();
+      await flushAll();
+    }
+
+    expect(mocks.get).toHaveBeenCalledTimes(3);
+    expect(feed.hasMore.value).toBe(false);
+    expect(feed.items.value.map((item) => item.id)).toEqual(["a", "b"]);
+  });
 });
