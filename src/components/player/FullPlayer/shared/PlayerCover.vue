@@ -11,12 +11,17 @@ interface CoverLayer extends CoverArtwork {
 
 const FADE_MS = 500;
 const LOAD_TIMEOUT_MS = 5000;
+
+const props = withDefaults(defineProps<{ visible?: boolean }>(), { visible: true });
+
 const status = useStatusStore();
 const settings = useSettingsStore();
 const { playerVisible } = useFullPlayer();
 const visibility = useDocumentVisibility();
 const focused = useWindowFocus();
-const active = computed(() => status.isPlayerExpanded && visibility.value === "visible");
+const active = computed(
+  () => props.visible && status.isPlayerExpanded && visibility.value === "visible",
+);
 const videoActive = computed(() => active.value && focused.value);
 const keepCover = computed(
   () => status.isPlayerExpanded || (playerVisible.value && visibility.value === "visible"),
