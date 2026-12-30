@@ -6,11 +6,14 @@ import { useStatusStore } from "@/stores/status";
 export interface VoicePlayOptions {
   /** 已知预估时长（毫秒），音频元数据加载后会被真实时长覆盖 */
   duration?: number;
+  /** 发起播放的容器归属标识，用于隔离不同评论列表的生命周期 */
+  owner?: string;
   /** 播放失败回调 */
   onError?: (error: unknown) => void;
 }
 
 const currentVoiceId = ref<string | null>(null);
+const currentVoiceOwner = ref<string>("default");
 const isPlaying = ref(false);
 const currentTimeMs = ref(0);
 const totalDurationMs = ref(0);
@@ -24,6 +27,8 @@ let playToken = 0;
 
 /** 当前激活的语音标识（播放中或暂停保留进度） */
 export const activeVoiceId = readonly(currentVoiceId);
+/** 当前语音归属的容器标识 */
+export const activeVoiceOwner = readonly(currentVoiceOwner);
 /** 当前语音是否正在播放 */
 export const voicePlaying = readonly(isPlaying);
 /** 当前语音播放进度（毫秒） */
@@ -151,6 +156,7 @@ export const stopVoice = (resumeMain = true): void => {
   stopMainWatch = null;
   disposeAudio();
   currentVoiceId.value = null;
+  currentVoiceOwner.value = "default";
   isPlaying.value = false;
   currentTimeMs.value = 0;
   totalDurationMs.value = 0;
@@ -173,6 +179,7 @@ export const playVoice = async (
   if (!id || !url) return;
 
   const token = ++playToken;
+  currentVoiceOwner.value = options.owner ?? "default";
   if (currentVoiceId.value === id && voiceAudio) {
     if (typeof startMs === "number") {
       const clampedMs = Math.max(0, Math.round(startMs));
@@ -274,6 +281,7 @@ export const seekVoice = async (
 ): Promise<void> => {
   const safeMs = Math.max(0, Math.round(timeMs));
   if (currentVoiceId.value === id && voiceAudio) {
+    if (options.owner) currentVoiceOwner.value = options.owner;
     const maxSec =
       Number.isFinite(voiceAudio.duration) && voiceAudio.duration > 0
         ? voiceAudio.duration
