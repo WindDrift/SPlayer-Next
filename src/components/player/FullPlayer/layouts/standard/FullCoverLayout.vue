@@ -1,40 +1,61 @@
 <script setup lang="ts">
 import { useStatusStore } from "@/stores/status";
 import { useMediaStore } from "@/stores/media";
+import { useSettingsStore } from "@/stores/settings";
 import { useFullPlayer } from "../../context";
+import FullPlayerComments from "../../FullPlayerComments.vue";
 
 const status = useStatusStore();
 const media = useMediaStore();
+const settings = useSettingsStore();
 const { immersive } = useFullPlayer();
 
 const hasLyric = computed(() => media.parsedLyric.length > 0 || media.lyricLoading);
+const isCommentsOpen = computed(() => status.fullCommentsOpen);
+const isLyricCommentMode = computed(
+  () => isCommentsOpen.value && settings.player.fullCommentsMode === "lyric",
+);
 
-/** 全屏封面没有隐藏歌词的入口，歌词列仅让位给播放队列 */
-const lyricVisible = computed(() => hasLyric.value && !status.fullQueueOpen);
+/** 全屏封面没有隐藏歌词的入口，歌词列仅让位给播放队列或内嵌评论 */
+const lyricVisible = computed(
+  () =>
+    hasLyric.value && !status.fullQueueOpen && !(isCommentsOpen.value && !isLyricCommentMode.value),
+);
+
+/** 关闭期间冻结面板的水平位置，保证关闭只原地淡出 */
+const panelAtLeft = ref(false);
+watch([isCommentsOpen, isLyricCommentMode], ([open, lyricMode]) => {
+  if (open) panelAtLeft.value = lyricMode;
+});
 </script>
 
 <template>
   <!-- 封面压在频谱与遮罩之下 -->
-  <div class="absolute inset-y-0 left-0 w-[60%] -z-1">
-    <PlayerCover class="full-cover size-full" />
+  <div
+    class="absolute inset-y-0 left-0 w-[60%] -z-1 transition-opacity duration-600"
+    :class="isLyricCommentMode ? 'opacity-0 pointer-events-none' : 'opacity-100'"
+  >
+    <PlayerCover class="full-cover size-full" :visible="!isLyricCommentMode" />
   </div>
   <!-- 顶/底栏渐变遮罩 -->
   <div
     data-player-layout="mask-top"
     class="cover-mask-top absolute top-0 inset-x-0 h-20 z-5 pointer-events-none transition-opacity duration-400"
-    :class="immersive ? 'opacity-0' : 'opacity-100'"
+    :class="immersive || isLyricCommentMode ? 'opacity-0' : 'opacity-100'"
   />
   <div
     data-player-layout="mask-bottom"
     class="cover-mask-bottom absolute bottom-0 inset-x-0 h-48 z-5 pointer-events-none transition-opacity duration-400"
-    :class="immersive ? 'opacity-0' : 'opacity-100'"
+    :class="immersive || isLyricCommentMode ? 'opacity-0' : 'opacity-100'"
   />
   <PlayerTopBar />
   <div class="absolute top-14 inset-x-0 bottom-20">
     <!-- 右侧信息与歌词 -->
     <div
       class="group absolute inset-y-0 right-0 w-1/2 pr-20 flex flex-col transition-opacity duration-600 ease-[cubic-bezier(0.4,0,0.2,1)]"
-      :class="status.fullQueueOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'"
+      :class="
+        status.fullQueueOpen || isCommentsOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'
+      "
     >
       <PlayerLyric :visible="lyricVisible">
         <template #header>
@@ -58,6 +79,26 @@ const lyricVisible = computed(() => hasLyric.value && !status.fullQueueOpen);
       >
         <div v-if="status.fullQueueOpen" class="w-full h-full">
           <QueuePanel @close="status.fullQueueOpen = false" />
+        </div>
+      </Transition>
+    </div>
+    <!-- 内嵌评论：覆盖左半屏或右半屏，歌词按模式显示或让位 -->
+    <div
+      class="absolute inset-y-0 w-1/2 py-6 transition-[left] duration-600 ease-[cubic-bezier(0.4,0,0.2,1)]"
+      :class="[
+        isCommentsOpen ? '' : 'pointer-events-none',
+        panelAtLeft ? 'pl-6 pr-4' : 'pl-4 pr-6',
+      ]"
+      :style="{ left: panelAtLeft ? '0%' : '50%' }"
+    >
+      <Transition
+        enter-active-class="transition-opacity duration-600 ease-[cubic-bezier(0.4,0,0.2,1)]"
+        enter-from-class="opacity-0"
+        leave-active-class="transition-opacity duration-600 ease-[cubic-bezier(0.4,0,0.2,1)]"
+        leave-to-class="opacity-0"
+      >
+        <div v-if="isCommentsOpen" class="w-full h-full">
+          <FullPlayerComments @close="status.fullCommentsOpen = false" />
         </div>
       </Transition>
     </div>
