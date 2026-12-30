@@ -1763,6 +1763,12 @@
       "fullLyric": "Fullscreen Lyrics",
       "apple": "AM Style"
     },
+    "fullCommentsMode": {
+      "label": "Inline Comments Layout",
+      "description": "Position of inline comments relative to cover and lyrics in the full player (not available in AM layout)",
+      "cover": "Show cover",
+      "lyric": "Show lyrics"
+    },
     "coverLyricRatio": {
       "label": "Cover/Lyrics Ratio",
       "description": "Width ratio between cover and lyric areas in the classic layout"

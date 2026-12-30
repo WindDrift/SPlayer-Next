@@ -151,6 +151,7 @@ export const useSettingsStore = defineStore(
       playerBgTitaniumCrestShiftMs: 2000,
       playerBgTitaniumDithering: true,
       layout: "classic",
+      fullCommentsMode: "cover",
       coverLyricRatio: 0.45,
       autoCenterCover: true,
       showPlaybackSource: false,
@@ -486,6 +487,9 @@ export const useSettingsStore = defineStore(
         appearance.sidebarPlaylistOrder = reconcilePlaylistOrder(appearance.sidebarPlaylistOrder);
         if (!["mesh", "isolation", "titanium"].includes(player.playerBgRenderer)) {
           player.playerBgRenderer = "mesh";
+        }
+        if (!["cover", "lyric"].includes(player.fullCommentsMode)) {
+          player.fullCommentsMode = "cover";
         }
       },
     },

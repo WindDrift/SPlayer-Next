@@ -38,6 +38,8 @@ export const useStatusStore = defineStore(
     const outerQueueOpen = ref(false);
     /** 播放器播放队列 */
     const fullQueueOpen = ref(false);
+    /** 全屏播放器内嵌评论开关 */
+    const fullCommentsOpen = ref(false);
     /** 搜索弹窗状态 */
     const searchOpen = ref(false);
     /** 评论弹窗状态 */
@@ -144,6 +146,30 @@ export const useStatusStore = defineStore(
       commentsOpen.value = true;
     };
 
+    /** 切换全屏内嵌评论，打开时与播放队列互斥 */
+    const toggleFullComments = (): void => {
+      if (!fullCommentsOpen.value && fullQueueOpen.value) fullQueueOpen.value = false;
+      fullCommentsOpen.value = !fullCommentsOpen.value;
+    };
+
+    // 队列打开时收起内嵌评论，覆盖底栏、队列快捷键与 AM 布局所有打开队列的入口
+    watch(
+      fullQueueOpen,
+      (open) => {
+        if (open) fullCommentsOpen.value = false;
+      },
+      { flush: "sync" },
+    );
+
+    // 收起全屏播放器即关闭内嵌评论，下次展开不自动遮挡封面或歌词
+    watch(
+      isPlayerExpanded,
+      (expanded) => {
+        if (!expanded) fullCommentsOpen.value = false;
+      },
+      { flush: "sync" },
+    );
+
     return {
       state,
       position,
@@ -160,6 +186,7 @@ export const useStatusStore = defineStore(
       isPlayerExpanded,
       outerQueueOpen,
       fullQueueOpen,
+      fullCommentsOpen,
       searchOpen,
       commentsOpen,
       commentsTrack,
@@ -191,6 +218,7 @@ export const useStatusStore = defineStore(
       currentIndex,
       currentPlaybackContext,
       showComments,
+      toggleFullComments,
     };
   },
   {

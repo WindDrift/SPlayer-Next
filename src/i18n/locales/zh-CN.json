@@ -1763,6 +1763,12 @@
       "fullLyric": "全屏歌词",
       "apple": "AM 风格"
     },
+    "fullCommentsMode": {
+      "label": "内嵌评论布局",
+      "description": "全屏播放器中评论与封面、歌词的位置关系（不支持 AM 布局）",
+      "cover": "显示封面",
+      "lyric": "显示歌词"
+    },
     "coverLyricRatio": {
       "label": "封面/歌词占比",
       "description": "经典布局下封面与歌词区域的宽度比例"

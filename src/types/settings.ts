@@ -16,6 +16,8 @@ export type PlayerBgType = "blur" | "solid" | "animation";
 export type PlayerBgRenderer = "mesh" | "isolation" | "titanium";
 /** 全屏播放器布局 */
 export type PlayerLayout = "classic" | "fullCover" | "fullLyric" | "apple";
+/** 全屏内嵌评论布局模式 */
+export type FullCommentsMode = "cover" | "lyric";
 
 /**
  * 歌曲播放时间显示格式
@@ -261,6 +263,8 @@ export interface PlayerSettings {
   playerBgTitaniumDithering: boolean;
   /** 全屏播放器布局 */
   layout: PlayerLayout;
+  /** 全屏内嵌评论与封面、歌词的位置关系 */
+  fullCommentsMode: FullCommentsMode;
   /** 播放页封面/歌词分栏占比（0-1，封面侧宽度） */
   coverLyricRatio: number;
   /** 无歌词时自动居中封面并隐藏歌词区域 */

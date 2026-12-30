@@ -295,6 +295,16 @@ const appearanceCategory: SettingCategory = {
           ],
         },
         {
+          key: "fullCommentsMode",
+          type: "select",
+          binding: { store: "settings", path: "player.fullCommentsMode" },
+          options: [
+            { value: "cover", labelKey: "settings.fullCommentsMode.cover" },
+            { value: "lyric", labelKey: "settings.fullCommentsMode.lyric" },
+          ],
+          defaultValue: "cover",
+        },
+        {
           key: "showPlaybackSource",
           type: "switch",
           binding: { store: "settings", path: "player.showPlaybackSource" },
